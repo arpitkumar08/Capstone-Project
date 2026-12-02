@@ -1,6 +1,6 @@
-# ProcureIQ Frontend
+# ProcureIQ frontend
 
-Next.js frontend for the GeM bid compliance workspace. It connects to the Django REST API through `NEXT_PUBLIC_API_BASE_URL`.
+Next.js 15 and React 19 portal for contractor, purchasing organization, and administrator workflows. Authentication and procurement data are provided by Django; no in-memory account/session fallback is presented as real authentication.
 
 ## Run locally
 
@@ -10,13 +10,14 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). `/login` is a demo screen and does not authenticate users.
+Set `NEXT_PUBLIC_API_BASE_URL` to the Django API (default `http://localhost:8000/api/v1`). Register a contractor or purchaser organization, or sign in with a Django superuser to access administration. A purchaser must be verified before publishing; a contractor must be verified before submitting.
 
-Without `NEXT_PUBLIC_API_BASE_URL`, the frontend falls back to the local Next.js API routes under `/api`.
+The optional Next.js `/api/*` bridge forwards requests to Django and requires a DRF token. The old unauthenticated in-memory fallback routes have been removed. The portal normally calls the configured API base URL directly.
 
-## Production build
+## Build
 
 ```powershell
 npm run build
-npm start
 ```
+
+The original compliance workspace remains available in `components/Workspace.tsx` for staff-only bid compliance routes. AI verification is not active; its API endpoint only records a queued request.

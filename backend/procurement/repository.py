@@ -54,59 +54,61 @@ class PostgresRepository:
         return _bid_data(bid) if bid else None
 
     @transaction.atomic
-    def create_bid(self, values: dict) -> dict:
+    def create_bid(self, values: dict, actor: str = "Workspace user") -> dict:
         bid_id = f"BID-{datetime.now().year}-{uuid4().hex[:8].upper()}"
         bid = Bid.objects.create(id=bid_id, **values)
-        self.add_audit("Bid workspace created", bid.reference, f"Workspace created for {bid.title}.")
+        self.add_audit("Bid workspace created", bid.reference, f"Workspace created for {bid.title}.", actor)
         return _bid_data(bid)
 
     @transaction.atomic
-    def update_bid(self, bid_id: str, values: dict) -> dict | None:
+    def update_bid(self, bid_id: str, values: dict, actor: str = "Workspace user") -> dict | None:
         bid = Bid.objects.select_for_update().filter(id=bid_id, archived_at__isnull=True).first()
         if not bid:
             return None
         for key, value in values.items():
             setattr(bid, key, value)
         bid.save()
-        self.add_audit("Bid workspace updated", bid.reference, f"Updated fields: {', '.join(values)}.")
+        self.add_audit("Bid workspace updated", bid.reference, f"Updated fields: {', '.join(values)}.", actor)
         return _bid_data(bid)
 
     @transaction.atomic
-    def archive_bid(self, bid_id: str) -> dict | None:
+    def archive_bid(self, bid_id: str, actor: str = "Workspace user") -> dict | None:
         bid = Bid.objects.select_for_update().filter(id=bid_id, archived_at__isnull=True).first()
         if not bid:
             return None
         bid.archived_at = django_timezone.now()
         bid.save(update_fields=["archived_at", "updated_at"])
-        self.add_audit("Bid workspace archived", bid.reference, "Workspace soft archived.")
+        self.add_audit("Bid workspace archived", bid.reference, "Workspace soft archived.", actor)
         return _bid_data(bid)
 
     @transaction.atomic
-    def add_documents(self, bid_id: str, entries: list[dict]) -> list[dict] | None:
+    def add_documents(self, bid_id: str, entries: list[dict], actor: str = "Workspace user") -> list[dict] | None:
         bid = Bid.objects.select_for_update().filter(id=bid_id, archived_at__isnull=True).first()
         if not bid:
             return None
         documents = [
-            BidDocument.objects.create(id=entry["id"], bid=bid, name=entry["name"], size=entry["size"])
+            BidDocument.objects.create(id=entry["id"], bid=bid, name=entry["name"], size=entry["size"], file=entry["file"])
             for entry in entries
         ]
         bid.save(update_fields=["updated_at"])
-        self.add_audit("Documents added", bid.reference, f"{len(documents)} document(s) added; content discarded.")
+        self.add_audit("Documents added", bid.reference, f"{len(documents)} document(s) stored.", actor)
         return [_document_data(item) for item in documents]
 
     @transaction.atomic
-    def remove_document(self, bid_id: str, document_id: str) -> dict | None:
+    def remove_document(self, bid_id: str, document_id: str, actor: str = "Workspace user") -> dict | None:
         document = BidDocument.objects.select_for_update().filter(bid_id=bid_id, bid__archived_at__isnull=True, id=document_id).first()
         if not document:
             return None
         data = _document_data(document)
         bid_reference = document.bid.reference
+        if document.file:
+            document.file.delete(save=False)
         document.delete()
-        self.add_audit("Document removed", bid_reference, f"{data['name']} metadata removed.")
+        self.add_audit("Document removed", bid_reference, f"{data['name']} document removed.", actor)
         return data
 
     @transaction.atomic
-    def add_job(self, bid_id: str) -> dict | None:
+    def add_job(self, bid_id: str, actor: str = "Workspace user") -> dict | None:
         bid = Bid.objects.select_for_update().filter(id=bid_id, archived_at__isnull=True).first()
         if not bid:
             return None
@@ -115,7 +117,7 @@ class PostgresRepository:
             bid=bid,
             message="Request recorded. No worker is configured until AI integration is added.",
         )
-        self.add_audit("Verification request queued", bid.reference, f"{job.id} recorded; no processing worker is configured.")
+        self.add_audit("Verification request queued", bid.reference, f"{job.id} recorded; no processing worker is configured.", actor)
         return _job_data(job)
 
     def list_jobs(self, bid_id: str | None = None) -> list[dict]:
@@ -129,15 +131,15 @@ class PostgresRepository:
         return _review_data(review) if review else None
 
     @transaction.atomic
-    def save_review(self, review: dict) -> dict:
+    def save_review(self, review: dict, actor: str = "Workspace user") -> dict:
         record, _ = ReviewDecision.objects.update_or_create(
             finding_id=review["id"],
             defaults={"decision": review["decision"], "note": review["note"], "reviewer": review["reviewer"]},
         )
-        self.add_audit("Review decision recorded", record.finding_id, f"{record.decision}: {record.note}")
+        self.add_audit("Review decision recorded", record.finding_id, f"{record.decision}: {record.note}", actor)
         return _review_data(record)
 
-    def add_audit(self, event: str, target: str, details: str, actor: str = "Arjun Sharma") -> dict:
+    def add_audit(self, event: str, target: str, details: str, actor: str = "Workspace user") -> dict:
         return _audit_data(AuditEvent.objects.create(event=event, actor=actor, target=target, details=details))
 
     def list_audit(self) -> list[dict]:

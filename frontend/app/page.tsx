@@ -1,2 +1,2 @@
-import Workspace from "@/components/Workspace";
-export default function Page() { return <Workspace />; }
+import ProcurementPortal from "@/components/ProcurementPortal";
+export default function Page() { return <ProcurementPortal />; }

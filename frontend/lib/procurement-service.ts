@@ -80,7 +80,7 @@ export function addDocuments(id: string, files: File[]) {
   const added = files.map((file) => ({ id: crypto.randomUUID(), name: file.name.replace(/[\\/]/g, "_").slice(0, 180), size: file.size, uploadedAt: new Date().toISOString() }));
   bid.documents.push(...added);
   bid.updated = "Just now";
-  audit("Documents added", bid.reference, `${added.length} document(s) added. File contents are discarded by the in-memory backend.`);
+  audit("Documents added", bid.reference, `${added.length} document(s) added. The deprecated in-memory adapter does not retain file contents and is unused by the authenticated portal.`);
   return added;
 }
 
