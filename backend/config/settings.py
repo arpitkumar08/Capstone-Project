@@ -10,7 +10,9 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "local-development-only-change-
 DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() == "true"
 if not DEBUG and SECRET_KEY == "local-development-only-change-before-deployment":
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY to a private value when DEBUG is disabled.")
-ALLOWED_HOSTS = [host.strip() for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host.strip()]
+ALLOWED_HOSTS = [host.strip() for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,capstone-project-zpqq.vercel.app").split(",") if host.strip()]
+if "capstone-project-zpqq.vercel.app" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("capstone-project-zpqq.vercel.app")
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -56,9 +58,11 @@ AUTH_PASSWORD_VALIDATORS = []
 
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
-    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,https://capstone-project-mu-henna.vercel.app").split(",")
     if origin.strip()
 ]
+if "https://capstone-project-mu-henna.vercel.app" not in CORS_ALLOWED_ORIGINS:
+    CORS_ALLOWED_ORIGINS.append("https://capstone-project-mu-henna.vercel.app")
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],

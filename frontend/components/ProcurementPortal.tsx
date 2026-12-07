@@ -35,8 +35,16 @@ export default function ProcurementPortal() {
     if (token) headers.set("Authorization", `Token ${token}`);
     if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
     const response = await fetch(`/api${path}`, { ...init, headers });
-    const body = response.headers.get("content-type")?.includes("json") ? await response.json() : null;
-    if (!response.ok) throw new Error(body?.error || Object.values(body || {}).flat().join(" ") || `Request failed (${response.status}).`);
+    const isJson = response.headers.get("content-type")?.includes("json");
+    const body = isJson ? await response.json() : null;
+    if (!response.ok) {
+      const errorPage = isJson ? "" : await response.clone().text();
+      const message = body?.error || Object.values(body || {}).flat().join(" ") ||
+        (errorPage.includes("DisallowedHost")
+          ? "The backend is rejecting its Vercel hostname. Add capstone-project-zpqq.vercel.app to DJANGO_ALLOWED_HOSTS and redeploy the backend."
+          : `Request failed (${response.status}).`);
+      throw new Error(message);
+    }
     return body ?? response;
   }, [token]);
 

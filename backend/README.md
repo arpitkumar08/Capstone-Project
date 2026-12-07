@@ -17,6 +17,8 @@ python manage.py runserver 8000
 
 The API is served at `http://localhost:8000/api/v1`. Use `frontend/.env.example` as the frontend API URL reference. No production administrator credentials or sample organizations are created by migrations.
 
+For the current Vercel deployment, set `DJANGO_ALLOWED_HOSTS` to include `capstone-project-zpqq.vercel.app` and `CORS_ALLOWED_ORIGINS` to include `https://capstone-project-mu-henna.vercel.app` in the backend deployment environment, then redeploy the backend. Keep any other hosts or origins the deployment needs in those comma-separated values.
+
 ## Authentication and roles
 
 Self-registration at `POST /api/v1/auth/register` creates a Django user, an organization, an owner membership, and a DRF token. Passwords are hashed with Django's configured password hashers. Send `Authorization: Token <key>` with authenticated API calls. `POST auth/logout` revokes the user's token. Administrator endpoints require `is_staff`; create those users locally with `python manage.py createsuperuser`.
