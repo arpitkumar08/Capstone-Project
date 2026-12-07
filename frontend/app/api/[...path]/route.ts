@@ -1,4 +1,4 @@
-const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1").replace(/\/+$/, "");
+const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://capstone-project-zpqq.vercel.app/api/v1").replace(/\/+$/, "");
 
 async function proxy(request: Request, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;

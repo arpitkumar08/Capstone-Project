@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+const API = process.env.NEXT_PUBLIC_API_BASE_URL || "https://capstone-project-zpqq.vercel.app/api/v1";
 type Org = { id: number; name: string; kind: "contractor" | "purchaser"; role: string };
 type User = { id: number; email: string; name: string; is_admin?: boolean; organizations: Org[] };
 type Opportunity = { id: number; reference: string; title: string; description: string; category: string; requirements: string[]; eligibility: string[]; deadline: string; state: string; purchaser_name: string; purchaser_id:number; purchaser_verified:boolean; award_result?:{contractor:string;rationale:string;published_at:string}|null; documents: {id:number;name:string;size:number}[] };

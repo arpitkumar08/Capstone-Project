@@ -1,4 +1,4 @@
-const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1").replace(/\/+$/, "");
+const API = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://capstone-project-zpqq.vercel.app/api/v1").replace(/\/+$/, "");
 
 export async function POST(request: Request, context: { params: Promise<{ action: string }> }) {
   const { action } = await context.params;

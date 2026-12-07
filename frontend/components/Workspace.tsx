@@ -12,7 +12,7 @@ const bids:Bid[] = [];
 const navGroups=[{label:"WORKSPACE",items:[{name:"Dashboard",href:"/dashboard",icon:LayoutDashboard},{name:"Bids",href:"/bids",icon:FolderOpen},{name:"Review queue",href:"/review-queue",icon:FileCheck2},{name:"Vendor comparison",href:"/vendors/compare",icon:Building2}]},{label:"INSIGHTS",items:[{name:"Reports",href:"/reports",icon:FileText}]},{label:"ADMINISTRATION",items:[{name:"User management",href:"/admin/users",icon:Users},{name:"Audit history",href:"/audit-logs",icon:Activity}]}];
 const money=(n:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n);
 const pendingUploads:File[]=[];
-const API_ROOT=(process.env.NEXT_PUBLIC_API_BASE_URL||"http://localhost:8000/api/v1").replace(/\/+$/,"");
+const API_ROOT=(process.env.NEXT_PUBLIC_API_BASE_URL||"https://capstone-project-zpqq.vercel.app/api/v1").replace(/\/+$/,"");
 async function apiFetch(input:RequestInfo|URL,init:RequestInit={}){const headers=new Headers(init.headers);const token=typeof window!=="undefined"?localStorage.getItem("procureiq-token"):null;if(token)headers.set("Authorization",`Token ${token}`);return fetch(input,{...init,headers});}
 
 function Badge({status}:{status:string}) { const k=status.toLowerCase().replaceAll(" ","-"); const Icon=status.includes("Compliant")&&!status.includes("Non")?CheckCircle2:status==="Needs review"||status==="Missing evidence"?AlertCircle:status==="Processing"?Clock3:status==="Completed"?CheckCircle2:CircleHelp; return <span className={`badge ${k}`}><Icon size={13}/>{status}</span>; }

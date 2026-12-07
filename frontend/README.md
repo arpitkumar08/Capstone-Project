@@ -10,7 +10,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Set `NEXT_PUBLIC_API_BASE_URL` to the Django API (default `http://localhost:8000/api/v1`). Register a contractor or purchaser organization, or sign in with a Django superuser to access administration. A purchaser must be verified before publishing; a contractor must be verified before submitting.
+Set `NEXT_PUBLIC_API_BASE_URL` to the Django API (default `https://capstone-project-zpqq.vercel.app/api/v1`; use `http://localhost:8000/api/v1` when running the backend locally). Register a contractor or purchaser organization, or sign in with a Django superuser to access administration. A purchaser must be verified before publishing; a contractor must be verified before submitting.
 
 The optional Next.js `/api/*` bridge forwards requests to Django and requires a DRF token. The old unauthenticated in-memory fallback routes have been removed. The portal normally calls the configured API base URL directly.
 
